@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f1117 0%, #1a1f2e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            animation: fadeDown 0.6s ease both;
+        }
+        .header-icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+        .header h1 {
+            font-size: 2rem; font-weight: 800;
+            background: linear-gradient(135deg, #6c63ff, #48c9b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header p { color: #6b7280; font-size: 0.9rem; margin-top: 6px; }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background: #161b27;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 16px;
+            animation: fadeUp 0.6s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tabs género */
+        .gender-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .gender-tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            color: #6b7280;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .gender-tab.active {
+            background: rgba(108,99,255,0.15);
+            border-color: #6c63ff;
+            color: #6c63ff;
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom: 20px; }
+        .input-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-field {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 14px 60px 14px 18px;
+            color: #e8eaf0;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .input-field:focus {
+            border-color: #6c63ff;
+            background: rgba(108,99,255,0.08);
+        }
+        .input-unit {
+            position: absolute;
+            right: 18px;
+            color: #4b5563;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Slider */
+        .slider-wrapper { margin-top: 10px; }
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.08);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c63ff, #48c9b0);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(108,99,255,0.4);
+        }
+
+        /* Botón */
+        .btn-calc {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6c63ff, #48c9b0);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 8px;
+        }
+        .btn-calc:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.4); }
+        .btn-calc:active { transform: translateY(0); }
+
+        /* Resultado */
+        .result-card {
+            background: #161b27;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 24px;
+            padding: 32px;
+            display: none;
+            animation: fadeUp 0.5s ease both;
+        }
+        .result-card.visible { display: block; }
+
+        .result-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .result-imc {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+        .result-imc span {
+            font-size: 1rem;
+            color: #6b7280;
+            font-weight: 600;
+            display: block;
+            margin-top: 4px;
+        }
+        .result-badge {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        /* Barra visual IMC */
+        .imc-bar-wrapper { margin-bottom: 24px; }
+        .imc-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #4b5563;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .imc-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(90deg,
+                #3b82f6 0%,
+                #3b82f6 22%,
+                #10b981 22%,
+                #10b981 50%,
+                #f59e0b 50%,
+                #f59e0b 70%,
+                #ef4444 70%,
+                #ef4444 100%
+            );
+            position: relative;
+        }
+        .imc-marker {
+            position: absolute;
+            top: -5px;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #6c63ff;
+            transform: translateX(-50%);
+            transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .imc-bar-ranges {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: #4b5563;
+            margin-top: 6px;
+        }
+
+        /* Consejo */
+        .advice-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .advice-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .advice-text {
+            font-size: 0.92rem;
+            color: #d1d5db;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* Stats extra */
+        .extra-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .extra-stat {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+        }
+        .extra-stat-value { font-size: 1.2rem; font-weight: 800; color: #e8eaf0; }
+        .extra-stat-label { font-size: 0.7rem; color: #6b7280; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #374151;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="header">
+            <span class="header-icon">⚖️</span>
+            <h1>Calculadora de IMC</h1>
+            <p>Índice de Masa Corporal · Conoce tu estado de salud</p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="card">
+            <div class="gender-tabs">
+                <button class="gender-tab active" onclick="setGenero('hombre')" id="tab-hombre">👨 Hombre</button>
+                <button class="gender-tab" onclick="setGenero('mujer')" id="tab-mujer">👩 Mujer</button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Altura</label>
+                <div class="input-wrapper">
+                    <input type="number" class="input-field" id="altura" value="170" min="100" max="250" oninput="syncSlider('altura')">
+                    <span class="input-unit">cm</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="slider-altura" min="100" max="250" value="170" oninput="syncInput('altura')">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Peso</label>
+                <div class="input-wrapper">
+                    <input type="number" class="input-field" id="peso" value="70" min="20" max="300" oninput="syncSlider('peso')">
+                    <span class="input-unit">kg</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="slider-peso" min="20" max="300" value="70" oninput="syncInput('peso')">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Edad</label>
+                <div class="input-wrapper">
+                    <input type="number" class="input-field" id="edad" value="25" min="5" max="120" oninput="syncSlider('edad')">
+                    <span class="input-unit">años</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="slider-edad" min="5" max="120" value="25" oninput="syncInput('edad')">
+                </div>
+            </div>
+
+            <button class="btn-calc" onclick="calcular()">Calcular IMC</button>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-card" id="resultado">
+
+            <div class="result-top">
+                <div class="result-imc" id="imc-valor">
+                    --
+                    <span>IMC</span>
+                </div>
+                <div class="result-badge" id="imc-badge">--</div>
+            </div>
+
+            <div class="imc-bar-wrapper">
+                <div class="imc-bar-label">
+                    <span>Bajo peso</span>
+                    <span>Normal</span>
+                    <span>Sobrepeso</span>
+                    <span>Obesidad</span>
+                </div>
+                <div class="imc-bar">
+                    <div class="imc-marker" id="imc-marker"></div>
+                </div>
+                <div class="imc-bar-ranges">
+                    <span>&lt;18.5</span>
+                    <span>18.5</span>
+                    <span>25</span>
+                    <span>30</span>
+                    <span>40+</span>
+                </div>
+            </div>
+
+            <div class="advice-box">
+                <div class="advice-title">💡 Consejo de salud</div>
+                <div class="advice-text" id="consejo">--</div>
+            </div>
+
+            <div class="extra-stats">
+                <div class="extra-stat">
+                    <div class="extra-stat-value" id="peso-ideal">--</div>
+                    <div class="extra-stat-label">Peso ideal</div>
+                </div>
+                <div class="extra-stat">
+                    <div class="extra-stat-value" id="dif-peso">--</div>
+                    <div class="extra-stat-label">Diferencia</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">⚠️ Esta calculadora es orientativa. Consulta a un profesional de salud.</div>
+    </div>
+
+    <script>
+        let genero = 'hombre';
+
+        function setGenero(g) {
+            genero = g;
+            document.getElementById('tab-hombre').classList.toggle('active', g === 'hombre');
+            document.getElementById('tab-mujer').classList.toggle('active', g === 'mujer');
+        }
+
+        function syncSlider(campo) {
+            const val = document.getElementById(campo).value;
+            document.getElementById('slider-' + campo).value = val;
+        }
+
+        function syncInput(campo) {
+            const val = document.getElementById('slider-' + campo).value;
+            document.getElementById(campo).value = val;
+        }
+
+        function calcular() {
+            const altura = parseFloat(document.getElementById('altura').value);
+            const peso   = parseFloat(document.getElementById('peso').value);
+            const edad   = parseInt(document.getElementById('edad').value);
+
+            if (!altura || !peso || altura < 50 || peso < 10) return;
+
+            const alturaM = altura / 100;
+            const imc = peso / (alturaM * alturaM);
+            const imcRedondeado = Math.round(imc * 10) / 10;
+
+            // Categoría
+            let categoria, color, bg, consejo;
+            if (imc < 18.5) {
+                categoria = '🔵 Bajo peso';
+                color = '#3b82f6'; bg = 'rgba(59,130,246,0.15)';
+                consejo = 'Tu peso está por debajo del rango saludable. Es recomendable aumentar la ingesta calórica con alimentos nutritivos y consultar con un médico o nutricionista para establecer un plan adecuado.';
+            } else if (imc < 25) {
+                categoria = '🟢 Peso normal';
+                color = '#10b981'; bg = 'rgba(16,185,129,0.15)';
+                consejo = '¡Enhorabuena! Tu peso está dentro del rango saludable. Mantén una dieta equilibrada y realiza actividad física regular para seguir así de bien.';
+            } else if (imc < 30) {
+                categoria = '🟡 Sobrepeso';
+                color = '#f59e0b'; bg = 'rgba(245,158,11,0.15)';
+                consejo = 'Tu peso está ligeramente por encima del rango saludable. Se recomienda aumentar la actividad física y mejorar los hábitos alimenticios. Consulta con un profesional para orientación personalizada.';
+            } else if (imc < 35) {
+                categoria = '🟠 Obesidad I';
+                color = '#f97316'; bg = 'rgba(249,115,22,0.15)';
+                consejo = 'Se recomienda consultar con un médico para establecer un plan de pérdida de peso saludable. Pequeños cambios en la dieta y el ejercicio diario pueden marcar una gran diferencia.';
+            } else {
+                categoria = '🔴 Obesidad II+';
+                color = '#ef4444'; bg = 'rgba(239,68,68,0.15)';
+                consejo = 'Es importante consultar con un profesional de salud lo antes posible. Un seguimiento médico adecuado es esencial para establecer un plan seguro y efectivo.';
+            }
+
+            // Peso ideal (fórmula de Devine)
+            let pesoIdeal;
+            if (genero === 'hombre') {
+                pesoIdeal = 50 + 2.3 * ((altura - 152.4) / 2.54);
+            } else {
+                pesoIdeal = 45.5 + 2.3 * ((altura - 152.4) / 2.54);
+            }
+            pesoIdeal = Math.round(pesoIdeal * 10) / 10;
+            const difPeso = Math.round((peso - pesoIdeal) * 10) / 10;
+
+            // Posición del marcador en la barra (IMC 10-40+)
+            const posMin = 10, posMax = 40;
+            let pos = ((imc - posMin) / (posMax - posMin)) * 100;
+            pos = Math.min(Math.max(pos, 2), 98);
+
+            // Mostrar resultados
+            document.getElementById('imc-valor').childNodes[0].textContent = imcRedondeado;
+            const badge = document.getElementById('imc-badge');
+            badge.textContent = categoria;
+            badge.style.background = bg;
+            badge.style.color = color;
+
+            document.getElementById('imc-marker').style.left = pos + '%';
+            document.getElementById('consejo').textContent = consejo;
+            document.getElementById('peso-ideal').textContent = pesoIdeal + ' kg';
+            document.getElementById('dif-peso').textContent = (difPeso >= 0 ? '+' : '') + difPeso + ' kg';
+
+            const resultado = document.getElementById('resultado');
+            resultado.classList.add('visible');
+            resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
